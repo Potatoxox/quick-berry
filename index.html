@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quick Berry</title><link rel="stylesheet" href="/static/style.css"></head>
+<body>
+<header>
+  <div class="logo"><img src="/static/logo.png" alt="Quick Berry"></div>
+  <span>Live transcript, notes and quizzes from what you hear</span>
+  <a class="nav" href="#/transcript">Dashboard</a>
+  <a class="nav" href="#/history">History</a>
+</header>
+<div class="app">
+  <nav class="side" aria-label="Study tools">
+    <h3>Study Tools</h3>
+    <a href="#/transcript" data-v="transcript">Transcript</a>
+    <a href="#/notes" data-v="notes">Notes</a>
+    <a href="#/quiz" data-v="quiz">Quizzes</a>
+    <a href="#/links" data-v="links">Associated Links</a>
+    <a href="#/history" data-v="history">History</a>
+  </nav>
+  <div class="content">
+    <div id="vTranscript">
+      <h2>Live Transcript</h2>
+      <div id="guide" class="card"><b>Record your first session</b>
+        <small>Press Start recording and speak. When you stop, your words are saved as a session.</small>
+        <small>Notes: a summary and key points. Quizzes: practice questions. Associated Links: your transcript, key terms and study material to look up.</small></div>
+      <div class="bar">
+        <button id="startBtn" class="primary">Start recording</button>
+        <button id="stopBtn" class="stop" disabled>Stop recording</button>
+        <button id="pauseBtn" disabled>Pause</button>
+        <button id="resetBtn">Reset</button>
+        <span class="rec">REC <span id="dot" class="dot" style="display:inline-block" aria-hidden="true"></span></span>
+      </div>
+      <div class="panel"><div id="status" role="status"></div><div id="transcript"></div><div id="live"></div></div>
+    </div>
+    <div id="vOther" hidden></div>
+  </div>
+</div>
+<script>
+const LANG='en',$=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;};
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
+const VIEWS={transcript:'Live Transcript',notes:'Notes',quiz:'Quizzes',links:'Associated Links',history:'History'};
+let sid=null,navTok=0;   // sid = session currently open in Notes / Quizzes / Links
+
+// ---------- navigation (same page; the browser's back arrow works too) ----------
+const go=v=>{location.hash='#/'+v;};
+function route(){
+  const h=location.hash.replace('#/',''),view=VIEWS[h]?h:'transcript';
+  document.querySelectorAll('.side a').forEach(a=>a.classList.toggle('active',a.dataset.v===view));
+  $('vTranscript').hidden=view!=='transcript';
+  $('vOther').hidden=view==='transcript';
+  if(view!=='transcript')showOther(view);
+}
+window.addEventListener('hashchange',route);
+
+// Loads the saved session and shows one view of it (Notes, Quizzes or Links).
+async function showOther(view){
+  const tok=++navTok,root=$('vOther');root.textContent='';
+  const back=el('button','back','← Back to transcript');back.onclick=()=>go('transcript');
+  root.append(back,el('h2',0,VIEWS[view]));
+  if(view==='history')return showHistory(root,tok);
+  let failed=false;
+  if(!sid&&lines.length){
+    try{const r=await post('/api/sessions',{transcript:lines.join('\n'),language:LANG});if(r.session_id)sid=r.session_id;else failed=true;}
+    catch(e){failed=true;}
+  }
+  if(tok!==navTok)return;
+  if(!sid){
+    root.append(el('p','msg'+(failed?' err':''),failed
+      ?'Could not save this session. Check that the new routes are in main.py and that the server was restarted.'
+      :'Nothing recorded yet. Record something first, or open a past session from History.'));
+    const b=el('button','primary','Go to recording');b.onclick=()=>go('transcript');root.append(b);return;
+  }
+  const s=await (await fetch('/api/sessions/'+sid)).json();
+  if(tok!==navTok)return;
+  if(s.error){root.append(el('p','msg err',s.error));return;}
+  root.append(el('p','msg','Session from '+s.created_at.replace('T',' ')));
+  ({notes:showNotes,quiz:showQuiz,links:showLinks})[view](s,root);
+}
+
+// ---------- notes ----------
+function notesInto(box,d){
+  box.textContent='';box.append(el('h4',0,'Summary'),el('p',0,d.summary),el('h4',0,'Key points'));
+  const ul=el('ul');d.key_points.forEach(k=>ul.append(el('li',0,k)));box.append(ul);
+}
+function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download=name;a.click();URL.revokeObjectURL(a.href);}
+function showNotes(s,root){
+  let cur=s.notes;
+  const btn=el('button','primary',cur?'Regenerate notes':'Generate notes'),cp=el('button',0,'Copy'),dl=el('button',0,'Download'),row=el('div','row'),box=el('div','box');
+  const text=()=>'Summary\n'+cur.summary+'\n\nKey points\n'+cur.key_points.map(k=>'- '+k).join('\n');
+  cp.onclick=async()=>{if(!cur)return;await navigator.clipboard.writeText(text());cp.textContent='Copied';setTimeout(()=>cp.textContent='Copy',1500);};
+  dl.onclick=()=>{if(cur)download('quickberry-notes-'+sid+'.txt',text());};
+  if(cur)notesInto(box,cur);
+  btn.onclick=async()=>{
+    btn.disabled=true;box.textContent='Generating notes…';
+    try{const d=await post('/api/notes',{transcript:s.transcript,language:s.language,session_id:sid});
+      if(d.error)box.textContent=d.error;else{cur=d;notesInto(box,d);btn.textContent='Regenerate notes';}
+    }catch(e){box.textContent='Could not reach the server.';}
+    btn.disabled=false;
+  };
+  row.append(btn,cp,dl);root.append(row,box);
+}
+
+// ---------- links ----------
+function showLinks(s,root){
+  const d1=el('details'),d2=el('details'),d3=el('details');
+  d1.append(el('summary',0,'Related Lecture and study material'));
+  const topics=(s.notes?s.notes.key_points:[s.transcript.split(/(?<=[.!?])\s+/)[0]]).slice(0,4);
+  topics.forEach(t=>{
+    const q=encodeURIComponent(String(t).slice(0,80)),r=el('p');
+    r.append(el('b',0,String(t).slice(0,80)+'  '));
+    [['YouTube lectures','https://www.youtube.com/results?search_query='+q+'+lecture'],['Articles','https://www.google.com/search?q='+q+'+explained']].forEach(([n,u])=>{
+      const a=el('a',0,n+' ');a.href=u;a.target='_blank';a.rel='noopener';r.append(a,' ');});
+    d1.append(r);
+  });
+  d1.append(el('p','msg',s.notes?'These open searches for each key point.':'Generate notes to get searches for each key point.'));
+  d2.append(el('summary',0,'Source Document'),el('p',0,s.transcript));
+  d3.append(el('summary',0,'Key Term Definitions'));
+  if(s.notes){const ul=el('ul');s.notes.key_points.forEach(k=>ul.append(el('li',0,k)));d3.append(ul);}
+  else d3.append(el('p','msg','Generate notes first and the key points will appear here.'));
+  root.append(d1,d2,d3);
+}
+
+// ---------- quiz ----------
+let qs=null;
+function normalizeQuiz(d){
+  const list=d.questions||d.quiz||(Array.isArray(d)?d:[]);
+  return list.map(q=>{
+    const o=q.options||q.choices||null,text=q.question||q.q||q.text||'',raw=q.answer_index;
+    if(o&&o.length){
+      let i=-1;
+      if(typeof raw==='number')i=raw;
+      else if(typeof raw==='string'){const L=raw.trim().toUpperCase();i=/^[A-D]$/.test(L)?L.charCodeAt(0)-65:o.findIndex(x=>String(x).trim().toLowerCase()===raw.trim().toLowerCase());}
+      return{kind:'mcq',text,options:o,correct:i,explanation:q.explanation||''};
+    }
+    return{kind:'short',text,reference:q.model_answer||''};
+  });
+}
+function score(bar){
+  const done=qs.res.filter(r=>r!==null).length,n=qs.q.length,pts=qs.res.reduce((a,r)=>a+(r||0),0);
+  bar.style.display='block';
+  bar.textContent=done===n?`Final score: ${pts} of ${n}`:`Score so far: ${pts} of ${done} answered (${n-done} to go)`;
+}
+function addFb(card,cls,text,why){const f=el('div','fb '+cls,text);if(why)f.append(el('span','why',why));card.append(f);}
+function renderQuiz(box,bar,list){
+  qs={q:list,res:list.map(()=>null)};box.textContent='';
+  list.forEach((q,i)=>{
+    const card=el('div','q'),p=el('p','qtext',(i+1)+'. '+q.text+' ');
+    p.append(el('span','kind',q.kind==='mcq'?'(choose one)':'(short answer)'));card.append(p);
+    if(q.kind==='mcq')q.options.forEach((opt,oi)=>{
+      const b=el('button','opt',opt);
+      b.onclick=()=>{
+        if(qs.res[i]!==null)return;
+        const ok=oi===q.correct;qs.res[i]=ok?1:0;
+        card.querySelectorAll('.opt').forEach((x,k)=>{x.disabled=true;if(k===q.correct)x.classList.add('correct');});
+        if(!ok)b.classList.add('wrong');
+        addFb(card,ok?'good':'bad',ok?'Correct.':'Not quite. The right answer is highlighted.',q.explanation);score(bar);
+      };
+      card.append(b);
+    });
+    else{
+      const ta=el('textarea'),b=el('button',0,'Check answer');
+      ta.placeholder='Type your answer';b.style.marginTop='.5rem';
+      b.onclick=async()=>{
+        if(!ta.value.trim())return;
+        b.disabled=ta.disabled=true;b.textContent='Checking…';
+        try{
+          const d=await post('/api/quiz/check',{question:q.text,model_answer:q.reference,student_answer:ta.value.trim()});
+          if(d.error)throw new Error(d.error);
+          const sc=Number(d.score);qs.res[i]=sc;
+          addFb(card,sc>=1?'good':sc>0?'half':'bad',(sc>=1?'Correct':sc>0?'Partly correct':'Not correct')+` (${sc} of 1).`,d.feedback);
+          b.remove();score(bar);
+        }catch(e){b.disabled=ta.disabled=false;b.textContent='Check answer';addFb(card,'bad','Could not check this answer: '+e.message);}
+      };
+      card.append(ta,b);
+    }
+    box.append(card);
+  });
+  score(bar);
+}
+function showQuiz(s,root){
+  const btn=el('button','primary',s.quiz?'Generate a new quiz':'Generate quiz'),msg=el('div','msg'),bar=el('div'),box=el('div');
+  bar.id='scorebar';
+  const show=d=>{const l=normalizeQuiz(d);if(!l.length)throw new Error('The server returned no questions.');renderQuiz(box,bar,l);};
+  btn.onclick=async()=>{
+    btn.disabled=true;msg.textContent='Generating quiz…';box.textContent='';bar.style.display='none';
+    try{const d=await post('/api/quiz',{transcript:s.transcript,language:s.language,session_id:sid});
+      if(d.error)throw new Error(d.error);show(d);msg.textContent='';
+    }catch(e){msg.textContent='Could not generate the quiz: '+e.message;}
+    btn.disabled=false;
+  };
+  root.append(btn,msg,bar,box);
+  if(s.quiz)try{show(s.quiz);}catch(e){}
+}
+
+// ---------- history ----------
+async function showHistory(root,tok){
+  let list=await (await fetch('/api/sessions')).json();
+  if(tok!==navTok)return;
+  if(!list.length){root.append(el('p','msg','No sessions yet. Record something and it will show up here.'));return;}
+  const q=el('input','grow'),sort=el('select'),box=el('div'),top=el('div','row');
+  q.type='search';q.placeholder='Search by title or date';q.setAttribute('aria-label','Search sessions');
+  [['new','Newest first'],['old','Oldest first'],['name','Title A to Z']].forEach(([v,t])=>{const o=el('option',0,t);o.value=v;sort.append(o);});
+  top.append(q,sort);root.append(top,box);
+  const label=s=>s.title||s.preview||'Untitled session';
+  const send=(id,method,body)=>fetch('/api/sessions/'+id,{method,headers:{'Content-Type':'application/json'},body:body&&JSON.stringify(body)});
+  function draw(){
+    const term=q.value.trim().toLowerCase();
+    const rows=list.filter(s=>(label(s)+' '+s.created_at).toLowerCase().includes(term));
+    rows.sort((a,b)=>sort.value==='name'?label(a).localeCompare(label(b)):sort.value==='old'?a.id-b.id:b.id-a.id);
+    box.textContent='';
+    if(!rows.length)box.append(el('p','msg','No sessions match your search.'));
+    rows.forEach(s=>{
+      const c=el('div','card row'),t=el('div','grow');
+      t.append(el('b',0,label(s)),el('small',0,s.created_at.replace('T',' ')));c.append(t);
+      [['notes','Notes',s.has_notes],['quiz','Quiz',s.has_quiz],['links','Links',1]].forEach(([p,n,has])=>{
+        const b=el('button',0,n+(has?'':' (new)'));b.onclick=()=>{sid=s.id;go(p);};c.append(b);
+      });
+      const rn=el('button',0,'Rename'),del=el('button',0,'Delete');
+      rn.onclick=async()=>{const name=prompt('Session title',label(s));if(name===null)return;await send(s.id,'PATCH',{title:name});s.title=name.trim();draw();};
+      del.onclick=async()=>{if(!confirm('Delete this session with its notes and quiz? This cannot be undone.'))return;await send(s.id,'DELETE');list=list.filter(x=>x.id!==s.id);if(sid===s.id)sid=null;draw();};
+      c.append(rn,del);box.append(c);
+    });
+  }
+  q.oninput=sort.onchange=draw;draw();
+}
+
+// ---------- recording (keeps running while you look at other pages) ----------
+let audioContext,workletNode,socket,micStream,liveUid=null,lines=[],sessionDone=false,recording=false,paused=false;
+const tEl=$('transcript'),liveEl=$('live'),statusEl=$('status'),startBtn=$('startBtn'),stopBtn=$('stopBtn'),resetBtn=$('resetBtn'),pauseBtn=$('pauseBtn');
+const setStatus=(m,e=false)=>{statusEl.textContent=m;statusEl.classList.toggle('error',e);};
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
+function setRecording(on){recording=on;pauseBtn.disabled=!on;if(!on){paused=false;pauseBtn.textContent='Pause';}$('dot').classList.toggle('on',on);startBtn.disabled=on;stopBtn.disabled=!on;resetBtn.disabled=on;}
+async function saveSession(){
+  try{const r=await post('/api/sessions',{transcript:lines.join('\n'),language:LANG});sid=r.session_id;
+    setStatus('Done. Open Notes, Quizzes or Associated Links from the menu on the left.');
+  }catch(e){setStatus('Could not save this session. Check that the server is running.',true);}
+}
+function handleMessage(ev){
+  const m=JSON.parse(ev.data);
+  if(m.type==='live'){liveUid=m.uid;liveEl.textContent=m.text+' …';}
+  else if(m.type==='confirmed'){
+    if(m.text){$('guide').hidden=true;lines.push(m.text);const p=document.createElement('p'),t=el('span','time','['+fmt(m.start)+']');
+      p.append(t,' ',document.createTextNode(m.text));tEl.appendChild(p);tEl.scrollTop=tEl.scrollHeight;}
+    if(liveUid===m.uid){liveEl.textContent='';liveUid=null;}
+  }else if(m.type==='done'){
+    sessionDone=true;liveEl.textContent='';
+    if(lines.length)saveSession();else setStatus('Done. Nothing was transcribed.');
+    socket.close();
+  }
+}
+function resetAll(){$('guide').hidden=false;tEl.textContent='';liveEl.textContent='';lines=[];liveUid=null;sessionDone=false;sid=null;setStatus('');}
+resetBtn.onclick=resetAll;
+pauseBtn.onclick=()=>{paused=!paused;pauseBtn.textContent=paused?'Resume':'Pause';setStatus(paused?'Paused. Press Resume to continue.':'Listening…');};
+startBtn.onclick=async()=>{
+  resetAll();
+  try{micStream=await navigator.mediaDevices.getUserMedia({audio:true});}
+  catch(e){setStatus('Microphone access was blocked. Allow the microphone and try again.',true);return;}
+  socket=new WebSocket(`ws://${location.host}/ws/transcribe?lang=${LANG}`);
+  socket.onopen=()=>setStatus('Connected. Listening…');
+  socket.onmessage=handleMessage;
+  socket.onerror=()=>setStatus('Could not connect to the server.',true);
+  socket.onclose=()=>{if(!sessionDone&&recording)setStatus('Disconnected from the server.',true);};
+  audioContext=new AudioContext();
+  await audioContext.audioWorklet.addModule('/static/recorder-worklet.js');
+  const src=audioContext.createMediaStreamSource(micStream);
+  workletNode=new AudioWorkletNode(audioContext,'pcm-worklet');
+  workletNode.port.onmessage=e=>{if(!paused&&socket.readyState===WebSocket.OPEN)socket.send(e.data);};
+  src.connect(workletNode);setRecording(true);
+};
+stopBtn.onclick=()=>{
+  micStream?.getTracks().forEach(t=>t.stop());audioContext?.close();setRecording(false);
+  startBtn.disabled=true;resetBtn.disabled=true;
+  if(socket&&socket.readyState===WebSocket.OPEN){
+    setStatus('Finishing the last sentence…');socket.send('stop');
+    setTimeout(()=>{if(!sessionDone&&socket.readyState===WebSocket.OPEN)socket.close();},30000);
+  }
+  const w=setInterval(()=>{if(!socket||socket.readyState===WebSocket.CLOSED){clearInterval(w);startBtn.disabled=false;resetBtn.disabled=false;}},300);
+};
+route();
+</script></body></html>
