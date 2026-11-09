@@ -201,17 +201,24 @@ function renderQuiz(box,bar,list){
   score(bar);
 }
 function showQuiz(s,root){
-  const btn=el('button','primary',s.quiz?'Generate a new quiz':'Generate quiz'),msg=el('div','msg'),bar=el('div'),box=el('div');
+  const btn=el('button','primary',s.quiz?'Generate a new quiz':'Generate quiz'),msg=el('div','msg'),bar=el('div'),box=el('div'),opts=el('div','row');
+  const lenSel=el('select'),diffSel=el('select');
+  lenSel.setAttribute('aria-label','Quiz length');diffSel.setAttribute('aria-label','Difficulty');
+  [['3,1','Short (3 + 1 short answer)'],['5,2','Standard (5 + 2 short answer)'],['8,3','Long (8 + 3 short answer)']].forEach(([v,t])=>{const o=el('option',0,t);o.value=v;lenSel.append(o);});
+  [['easy','Easy'],['medium','Medium'],['hard','Hard']].forEach(([v,t])=>{const o=el('option',0,t);o.value=v;diffSel.append(o);});
+  lenSel.value='5,2';diffSel.value='medium';
+  opts.append(lenSel,diffSel,btn);
   bar.id='scorebar';
   const show=d=>{const l=normalizeQuiz(d);if(!l.length)throw new Error('The server returned no questions.');renderQuiz(box,bar,l);};
   btn.onclick=async()=>{
     btn.disabled=true;msg.textContent='Generating quiz…';box.textContent='';bar.style.display='none';
-    try{const d=await post('/api/quiz',{transcript:s.transcript,language:s.language,session_id:sid});
+    const [m,sh]=lenSel.value.split(',').map(Number);
+    try{const d=await post('/api/quiz',{transcript:s.transcript,language:s.language,session_id:sid,n_mcq:m,n_short:sh,difficulty:diffSel.value});
       if(d.error)throw new Error(d.error);show(d);msg.textContent='';
     }catch(e){msg.textContent='Could not generate the quiz: '+e.message;}
     btn.disabled=false;
   };
-  root.append(btn,msg,bar,box);
+  root.append(opts,msg,bar,box);
   if(s.quiz)try{show(s.quiz);}catch(e){}
 }
 

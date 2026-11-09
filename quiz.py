@@ -74,13 +74,20 @@ QUIZ_SYSTEM = (
     "MCQ rules: exactly 4 options, exactly one correct, answer_index is 0 to 3, "
     "wrong options must be plausible. Spread the correct answer across positions."
 )
+DIFFICULTY_HINTS = {
+    "easy": "Easy: test basic recall of main ideas and definitions stated directly in the transcript.",
+    "medium": "Medium: mix recall with understanding, such as why or how something works.",
+    "hard": "Hard: test deeper understanding, comparisons and applying ideas. Make wrong options very plausible.",
+}
 
-
-def safe_generate_quiz(transcript, n_mcq=5, n_short=2):
+def safe_generate_quiz(transcript, n_mcq=5, n_short=2, difficulty="medium"):
     try:
+        n_mcq = max(0, min(int(n_mcq), 10))
+        n_short = max(0, min(int(n_short), 5))
+        hint = DIFFICULTY_HINTS.get(difficulty, DIFFICULTY_HINTS["medium"])
         text = transcript.strip()[-MAX_CHARS:]
         user = (f"Make {n_mcq} multiple-choice questions and {n_short} short-answer "
-                f"questions from this transcript:\n\n{text}")
+                f"questions from this transcript.\nDifficulty: {hint}\n\n{text}")
         data = _extract_json(_ask(QUIZ_SYSTEM, user))
 
         questions = []

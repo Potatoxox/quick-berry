@@ -90,15 +90,17 @@ class QuizRequest(BaseModel):
     transcript: str
     n_mcq: int = 5
     n_short: int = 2
+    difficulty: str = "medium"
     language: str = "en"
     session_id: Optional[int] = None
+
 
 @app.post("/api/quiz")
 async def make_quiz(req: QuizRequest):
     if len(req.transcript.strip()) < 50:
         return {"error": "Not enough transcript yet. Speak a bit more first."}
     result = await asyncio.to_thread(
-        quiz.safe_generate_quiz, req.transcript, req.n_mcq, req.n_short
+        quiz.safe_generate_quiz, req.transcript, req.n_mcq, req.n_short, req.difficulty
     )
     if req.session_id and isinstance(result, dict) and "error" not in result:
         await asyncio.to_thread(db.save_quiz, req.session_id, result)
