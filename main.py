@@ -14,6 +14,7 @@ import json
 import db
 import notes
 import quiz
+import suggestions
 import time
 from groq_stt import groq_transcribe
 app = FastAPI()
@@ -69,10 +70,21 @@ async def make_notes(req: NotesRequest):
 
     return {"session_id": session_id, **result}
 
-class QuizRequest(BaseModel):
+class SuggestionsRequest(BaseModel):
     transcript: str
-    n_mcq: int = 5
-    n_short: int = 2
+    session_id: Optional[int] = None
+
+
+@app.post("/api/suggestions")
+async def make_suggestions(req: SuggestionsRequest):
+    if len(req.transcript.strip()) < 50:
+        return {"error": "Not enough transcript yet. Speak a bit more first."}
+    result = await asyncio.to_thread(suggestions.safe_generate_suggestions, req.transcript)
+    if "error" in result:
+        return result
+    if req.session_id:
+        await asyncio.to_thread(db.save_suggestions, req.session_id, result)
+    return result
 
 class QuizRequest(BaseModel):
     transcript: str

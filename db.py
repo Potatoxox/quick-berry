@@ -37,6 +37,10 @@ def init_db():
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             session_id INTEGER NOT NULL REFERENCES sessions(id),
             created_at TEXT NOT NULL, data TEXT NOT NULL)""")
+    _run("""CREATE TABLE IF NOT EXISTS suggestions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            session_id INTEGER NOT NULL REFERENCES sessions(id),
+            created_at TEXT NOT NULL, data TEXT NOT NULL)""")
 
 
 def save_session(language, transcript):
@@ -56,6 +60,9 @@ def save_notes(session_id, summary, key_points):
 def save_quiz(session_id, data):
     return _run("INSERT INTO quizzes (session_id, created_at, data) VALUES (?, ?, ?)",
                 (session_id, _now(), json.dumps(data, ensure_ascii=False)))
+def save_suggestions(session_id, data):
+    return _run("INSERT INTO suggestions (session_id, created_at, data) VALUES (?, ?, ?)",
+                (session_id, _now(), json.dumps(data, ensure_ascii=False)))
 
 
 def list_sessions():
@@ -74,6 +81,8 @@ def get_session(session_id):
     q = _rows("SELECT data FROM quizzes WHERE session_id = ? ORDER BY id DESC LIMIT 1", (session_id,))
     s["notes"] = {"summary": n[0]["summary"], "key_points": json.loads(n[0]["key_points"])} if n else None
     s["quiz"] = json.loads(q[0]["data"]) if q else None
+    g = _rows("SELECT data FROM suggestions WHERE session_id = ? ORDER BY id DESC LIMIT 1", (session_id,))
+    s["suggestions"] = json.loads(g[0]["data"]) if g else None
     return s
 
 
@@ -82,6 +91,6 @@ def rename_session(session_id, title):
 
 
 def delete_session(session_id):
-    for table in ("notes", "quizzes"):
+    for table in ("notes", "quizzes","suggestions"):
         _run(f"DELETE FROM {table} WHERE session_id = ?", (session_id,))
     _run("DELETE FROM sessions WHERE id = ?", (session_id,))

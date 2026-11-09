@@ -84,13 +84,27 @@ function notesInto(box,d){
   const ul=el('ul');d.key_points.forEach(k=>ul.append(el('li',0,k)));box.append(ul);
 }
 function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download=name;a.click();URL.revokeObjectURL(a.href);}
+function suggestionsInto(box,d){
+  box.textContent='';box.append(el('h4',0,'Revise this'));
+  const ul=el('ul');
+  d.revise.forEach(r=>{const li=el('li');li.append(el('b',0,r.topic+(r.why?': ':'')),document.createTextNode(r.why));ul.append(li);});
+  box.append(ul,el('h4',0,'Questions to ask the professor'));
+  const ql=el('ul');d.questions.forEach(q=>ql.append(el('li',0,q)));box.append(ql);
+}
 function showNotes(s,root){
-  let cur=s.notes;
+  let cur=s.notes,sug=s.suggestions;
   const btn=el('button','primary',cur?'Regenerate notes':'Generate notes'),cp=el('button',0,'Copy'),dl=el('button',0,'Download'),row=el('div','row'),box=el('div','box');
-  const text=()=>'Summary\n'+cur.summary+'\n\nKey points\n'+cur.key_points.map(k=>'- '+k).join('\n');
+  const sBtn=el('button',0,sug?'Regenerate suggestions':'Generate study suggestions'),sBox=el('div','box');
+  const text=()=>{
+    let t='Summary\n'+cur.summary+'\n\nKey points\n'+cur.key_points.map(k=>'- '+k).join('\n');
+    if(sug)t+='\n\nRevise this\n'+sug.revise.map(r=>'- '+r.topic+(r.why?': '+r.why:'')).join('\n')
+      +'\n\nQuestions to ask the professor\n'+sug.questions.map(q=>'- '+q).join('\n');
+    return t;
+  };
   cp.onclick=async()=>{if(!cur)return;await navigator.clipboard.writeText(text());cp.textContent='Copied';setTimeout(()=>cp.textContent='Copy',1500);};
   dl.onclick=()=>{if(cur)download('quickberry-notes-'+sid+'.txt',text());};
   if(cur)notesInto(box,cur);
+  if(sug)suggestionsInto(sBox,sug);
   btn.onclick=async()=>{
     btn.disabled=true;box.textContent='Generating notes…';
     try{const d=await post('/api/notes',{transcript:s.transcript,language:s.language,session_id:sid});
@@ -98,7 +112,15 @@ function showNotes(s,root){
     }catch(e){box.textContent='Could not reach the server.';}
     btn.disabled=false;
   };
-  row.append(btn,cp,dl);root.append(row,box);
+  sBtn.onclick=async()=>{
+    sBtn.disabled=true;sBox.textContent='Generating suggestions…';
+    try{const d=await post('/api/suggestions',{transcript:s.transcript,session_id:sid});
+      if(d.error)sBox.textContent=d.error;else{sug=d;suggestionsInto(sBox,d);sBtn.textContent='Regenerate suggestions';}
+    }catch(e){sBox.textContent='Could not reach the server.';}
+    sBtn.disabled=false;
+  };
+  row.append(btn,cp,dl);
+  root.append(row,box,el('h3',0,'Study suggestions'),sBtn,sBox);
 }
 
 // ---------- links ----------
