@@ -2,66 +2,173 @@
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quick Berry</title><link rel="stylesheet" href="/static/style.css"></head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></symbol>
+  <symbol id="i-notes" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></symbol>
+  <symbol id="i-quiz" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+</defs></svg>
+
 <header>
-  <div class="logo"><img src="/static/logo.png" alt="Quick Berry"></div>
-  <span>Live transcript, notes and quizzes from what you hear</span>
-  <a class="nav" href="#/transcript">Dashboard</a>
-  <a class="nav" href="#/history">History</a>
-</header>
-<div class="app">
-  <nav class="side" aria-label="Study tools">
-    <h3>Study Tools</h3>
-    <a href="#/transcript" data-v="transcript">Transcript</a>
-    <a href="#/notes" data-v="notes">Notes</a>
-    <a href="#/quiz" data-v="quiz">Quizzes</a>
-    <a href="#/links" data-v="links">Associated Links</a>
-    <a href="#/history" data-v="history">History</a>
-  </nav>
-  <div class="content">
-    <div id="vTranscript">
-      <h2>Live Transcript</h2>
-      <div id="guide" class="card"><b>Record your first session</b>
-        <small>Press Start recording and speak. When you stop, your words are saved as a session.</small>
-        <small>Notes: a summary and key points. Quizzes: practice questions. Associated Links: your transcript, key terms and study material to look up.</small></div>
-      <div class="bar">
-        <button id="startBtn" class="primary">Start recording</button>
-        <button id="stopBtn" class="stop" disabled>Stop recording</button>
-        <button id="pauseBtn" disabled>Pause</button>
-        <button id="resetBtn">Reset</button>
-        <span class="rec">REC <span id="dot" class="dot" style="display:inline-block" aria-hidden="true"></span></span>
-      </div>
-      <div class="panel"><div id="status" role="status"></div><div id="transcript"></div><div id="live"></div></div>
+  <button id="menuBtn" class="menubtn" aria-label="Toggle sidebar" aria-expanded="true"><svg class="ic"><use href="#i-menu"/></svg></button>
+  <div class="logo hlogo"><img src="/static/logo.png" alt="Quick Berry"></div>
+  <div class="htitle"><b id="pageTitle">Live Transcript</b><small>Live transcript, notes and quizzes from what you hear</small></div>
+  <span id="hrec" class="recpill" hidden>● Recording</span>
+  <div class="hsearch"><svg class="ic"><use href="#i-search"/></svg><input id="hs" type="search" placeholder="Search history" aria-label="Search history"></div>
+  <div class="menuwrap">
+    <button id="avatar" class="avatar" aria-label="Account menu" aria-haspopup="true"><svg class="ic"><use href="#i-user"/></svg></button>
+    <div class="menu" id="umenu">
+      <div class="who">Student</div>
+      <button id="miSet"><svg class="ic"><use href="#i-settings"/></svg>Settings</button>
+      <button id="miOut"><svg class="ic"><use href="#i-logout"/></svg>Log out</button>
     </div>
-    <div id="vOther" hidden></div>
   </div>
+</header>
+<div id="scrim"></div>
+
+<aside class="side" id="side">
+  <div class="brand"><div class="logo"><img src="/static/logo.png" alt="Quick Berry"></div></div>
+  <div class="label">Study tools</div>
+  <nav aria-label="Study tools">
+    <a class="sl" href="#/transcript" data-v="transcript"><svg class="ic"><use href="#i-mic"/></svg>Transcript</a>
+    <a class="sl" href="#/notes" data-v="notes"><svg class="ic"><use href="#i-notes"/></svg>Notes</a>
+    <a class="sl" href="#/quiz" data-v="quiz"><svg class="ic"><use href="#i-quiz"/></svg>Quizzes</a>
+    <a class="sl" href="#/links" data-v="links"><svg class="ic"><use href="#i-link"/></svg>Associated Links</a>
+    <a class="sl" href="#/history" data-v="history"><svg class="ic"><use href="#i-history"/></svg>History</a>
+    <a class="sl" href="#/progress" data-v="progress"><svg class="ic"><use href="#i-chart"/></svg>Learning Progress</a>
+  </nav>
+  <div class="bottom">
+    <div class="user"><span class="av"><svg class="ic"><use href="#i-user"/></svg></span>Student</div>
+    <a class="sl" href="#/settings" data-v="settings"><svg class="ic"><use href="#i-settings"/></svg>Settings</a>
+    <button class="sl" id="logoutBtn"><svg class="ic"><use href="#i-logout"/></svg>Log out</button>
+  </div>
+</aside>
+
+<div class="content">
+  <div id="vTranscript">
+    <h2>Live Transcript</h2>
+    <div id="guide" class="card"><b>Record your first session</b>
+      <small>Press Start recording and speak. When you stop, your words are saved as a session.</small>
+      <small>Notes: a summary and key points. Quizzes: practice questions. Associated Links: your transcript, key terms and study material to look up.</small></div>
+    <div class="bar">
+      <button id="startBtn" class="primary">Start recording</button>
+      <button id="stopBtn" class="stop" disabled>Stop recording</button>
+      <button id="pauseBtn" disabled>Pause</button>
+      <button id="resetBtn">Reset</button>
+      <span class="rec">REC <span id="dot" class="dot" style="display:inline-block" aria-hidden="true"></span></span>
+    </div>
+    <div class="panel"><div id="status" role="status"></div><div id="transcript"></div><div id="live"></div></div>
+  </div>
+  <div id="vOther" hidden></div>
 </div>
+<div id="toast" role="status"></div>
+
 <script>
 const LANG='en',$=id=>document.getElementById(id);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;};
 const post=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
-const VIEWS={transcript:'Live Transcript',notes:'Notes',quiz:'Quizzes',links:'Associated Links',history:'History'};
-let sid=null,navTok=0;   // sid = session currently open in Notes / Quizzes / Links
+const VIEWS={transcript:'Live Transcript',notes:'Notes',quiz:'Quizzes',links:'Associated Links',history:'History',progress:'Learning Progress',topic:'Topic details',settings:'Settings'};
+let sid=null,navTok=0,pendingSearch='',topicTab='notes';   // sid = session currently open in Notes / Quizzes / Links / Topic
+
+// ---------- small helpers ----------
+const store={
+  get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v);}catch(e){return d;}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+};
+const ic=n=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg'),u=document.createElementNS('http://www.w3.org/2000/svg','use');
+  s.setAttribute('class','ic');u.setAttribute('href','#i-'+n);s.append(u);return s;};
+let toastTimer;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('on'),2800);}
+const short=(t,n=6)=>{const w=String(t||'').trim().split(/\s+/).filter(Boolean);return w.slice(0,n).join(' ')+(w.length>n?'…':'');};
+const when=iso=>{const d=new Date(iso);return isNaN(d)?String(iso).replace('T',' '):
+  d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})+' · '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});};
+const label=s=>s.title||short(s.preview)||'Untitled session';
+
+// Subject label: your own choice is remembered in this browser; until then it is guessed from the preview text.
+const CATS=['Operating Systems','Artificial Intelligence','Database Systems','Data Structures','General'];
+const RULES=[[/artificial|machine learning|neural|\bai\b/i,'Artificial Intelligence'],[/operating system|kernel|thread|scheduling|deadlock/i,'Operating Systems'],
+  [/database|sql|query|relational/i,'Database Systems'],[/array|stack|queue|linked list|binary tree|sorting/i,'Data Structures']];
+const catOf=s=>store.get('qb_cat',{})[s.id]||(RULES.find(([r])=>r.test(s.preview||''))||[0,'General'])[1];
+function catChip(s){
+  const sel=el('select','chip');sel.setAttribute('aria-label','Subject');
+  CATS.forEach(c=>{const o=el('option',0,c);o.value=c;sel.append(o);});
+  sel.value=catOf(s);
+  sel.onchange=()=>{const m=store.get('qb_cat',{});m[s.id]=sel.value;store.set('qb_cat',m);};
+  return sel;
+}
+
+// ---------- sidebar toggle, menus ----------
+const mq=matchMedia('(max-width:760px)');
+function setSide(open,save=true){
+  document.body.classList.toggle('collapsed',!open);$('menuBtn').setAttribute('aria-expanded',open);
+  if(save&&!mq.matches)store.set('qb_side',open);
+}
+$('menuBtn').onclick=()=>setSide(document.body.classList.contains('collapsed'));
+$('scrim').onclick=()=>setSide(false);
+mq.onchange=()=>setSide(mq.matches?false:store.get('qb_side',true),false);
+setSide(mq.matches?false:store.get('qb_side',true),false);
+
+const closeMenus=()=>document.querySelectorAll('.menu.open').forEach(m=>m.classList.remove('open'));
+document.addEventListener('click',closeMenus);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus();});
+$('avatar').onclick=e=>{e.stopPropagation();const o=$('umenu').classList.contains('open');closeMenus();$('umenu').classList.toggle('open',!o);};
+$('miSet').onclick=()=>go('settings');
+$('miOut').onclick=$('logoutBtn').onclick=()=>toast('Log in and sign up are coming later, so there is nothing to log out of yet.');
+$('hs').addEventListener('keydown',e=>{
+  if(e.key!=='Enter')return;
+  pendingSearch=e.target.value.trim();e.target.value='';
+  if(location.hash==='#/history')route();else go('history');
+});
+
+// ---------- learning progress (study time is counted in this browser while you record) ----------
+const TKEY='qb_time',GKEY='qb_goal';
+let stats={lectures:0,notes:0,quizzes:0};
+const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fmtDur=s=>s<60?s+' s':s<3600?Math.floor(s/60)+' min':(s/3600).toFixed(1)+' h';
+const renderProgress=()=>{if(progDraw)progDraw();};
+async function loadStats(list){
+  if(!list){try{list=await (await fetch('/api/sessions')).json();}catch(e){return;}}
+  if(!Array.isArray(list))return;
+  stats={lectures:list.length,notes:list.filter(s=>s.has_notes).length,quizzes:list.filter(s=>s.has_quiz).length};
+  renderProgress();
+}
 
 // ---------- navigation (same page; the browser's back arrow works too) ----------
 const go=v=>{location.hash='#/'+v;};
 function route(){
-  const h=location.hash.replace('#/',''),view=VIEWS[h]?h:'transcript';
-  document.querySelectorAll('.side a').forEach(a=>a.classList.toggle('active',a.dataset.v===view));
+  progDraw=null;
+  const h=location.hash.replace('#/',''),view=VIEWS[h]?h:'transcript',nav=view==='topic'?'history':view;
+  document.querySelectorAll('.side a').forEach(a=>{const on=a.dataset.v===nav;a.classList.toggle('active',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');});
+  $('pageTitle').textContent=VIEWS[view];
   $('vTranscript').hidden=view!=='transcript';
   $('vOther').hidden=view==='transcript';
+  if(mq.matches)setSide(false);
   if(view!=='transcript')showOther(view);
+  if(view!=='history')loadStats();
+  window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);
 
-// Loads the saved session and shows one view of it (Notes, Quizzes or Links).
+// Loads the saved session and shows one view of it (Notes, Quizzes, Links or the full Topic).
 async function showOther(view){
-  const tok=++navTok,root=$('vOther');root.textContent='';
-  const back=el('button','back','← Back to transcript');back.onclick=()=>go('transcript');
-  root.append(back,el('h2',0,VIEWS[view]));
+  const tok=++navTok,root=$('vOther'),topic=view==='topic';root.textContent='';
+  const back=el('button','back noprint',topic?'← Back to History':'← Back to transcript');back.onclick=()=>go(topic?'history':'transcript');
+  root.append(back);if(!topic)root.append(el('h2',0,VIEWS[view]));
   if(view==='history')return showHistory(root,tok);
+  if(view==='settings')return showSettings(root);
+  if(view==='progress')return showProgress(root,tok);
   let failed=false;
   if(!sid&&lines.length){
-    try{const r=await post('/api/sessions',{transcript:lines.join('\n'),language:LANG});if(r.session_id)sid=r.session_id;else failed=true;}
+    try{const r=await post('/api/sessions',{transcript:lines.join('\n'),language:LANG});if(r.session_id){sid=r.session_id;loadStats();}else failed=true;}
     catch(e){failed=true;}
   }
   if(tok!==navTok)return;
@@ -74,8 +181,102 @@ async function showOther(view){
   const s=await (await fetch('/api/sessions/'+sid)).json();
   if(tok!==navTok)return;
   if(s.error){root.append(el('p','msg err',s.error));return;}
-  root.append(el('p','msg','Session from '+s.created_at.replace('T',' ')));
+  if(topic)return showTopic(s,root);
+  root.append(el('p','msg','Session from '+when(s.created_at)));
   ({notes:showNotes,quiz:showQuiz,links:showLinks})[view](s,root);
+}
+
+// ---------- topic details: everything from one recording, together ----------
+function showTopic(s,root){
+  const head=el('div','card'),top=el('div','row'),meta=el('div','meta'),acts=el('div','acts noprint');
+  top.append(el('h2','grow',s.title||short(s.transcript,8)||'Untitled session'),el('span','badge','Saved'));
+  meta.append(el('span',0,when(s.created_at)+' · Lecture history'),catChip({id:sid,preview:String(s.transcript||'').slice(0,300)}));
+  const pdf=el('button','primary'),pr=el('button');
+  pdf.append(ic('download'),'Download PDF');pr.append(ic('print'),'Print');
+  pdf.onclick=()=>{toast('In the print window, choose "Save as PDF" as the printer.');setTimeout(()=>window.print(),700);};
+  pr.onclick=()=>window.print();
+  acts.append(pdf,pr);head.append(top,meta,acts);
+  const tabs=el('div','tabs noprint'),pane=el('div');
+  const T=[['notes','Notes',showNotes],['transcript','Transcript',(x,p)=>p.append(el('div','box tx',x.transcript))],['quiz','Quiz',showQuiz],['links','Links',showLinks]];
+  const open=k=>{topicTab=k;[...tabs.children].forEach(b=>b.classList.toggle('on',b.dataset.k===k));pane.textContent='';T.find(x=>x[0]===k)[2](s,pane);};
+  T.forEach(([k,n])=>{const b=el('button','tab',n);b.dataset.k=k;b.onclick=()=>open(k);tabs.append(b);});
+  root.append(head,tabs,pane);open(topicTab);
+}
+
+// ---------- learning progress page (charts are plain SVG, no library needed) ----------
+let progDraw=null;
+const COLORS=['#8a1c55','#2d7a57','#9a6a12','#4a5fa8','#8c8497'];
+function svgEl(t,a,x){const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);if(x!==undefined)e.textContent=x;return e;}
+function barChart(data,fv){
+  const W=420,H=190,pb=28,pt=18,max=Math.max(...data.map(d=>d.v),1),bw=W/data.length;
+  const s=svgEl('svg',{viewBox:`0 0 ${W} ${H}`,class:'chart',role:'img'});
+  s.append(svgEl('line',{x1:0,x2:W,y1:H-pb,y2:H-pb,class:'axis'}));
+  data.forEach((d,i)=>{
+    const h=d.v/max*(H-pb-pt),x=i*bw+bw*.2,mid=x+bw*.3;
+    s.append(svgEl('rect',{x,y:H-pb-h,width:bw*.6,height:d.v?Math.max(h,2):0,rx:4,class:'bar-r'}),
+      svgEl('text',{x:mid,y:H-pb-h-5,'text-anchor':'middle',class:'val'},d.v?fv(d.v):''),
+      svgEl('text',{x:mid,y:H-8,'text-anchor':'middle',class:'lbl'},d.l));
+  });
+  return s;
+}
+function pieChart(data){
+  const total=data.reduce((a,d)=>a+d.v,0),wrap=el('div','pie');
+  if(!total){wrap.append(el('p','msg','Nothing to show yet.'));return wrap;}
+  const R=45,C=2*Math.PI*R,s=svgEl('svg',{viewBox:'0 0 180 180',class:'pie-svg',role:'img'}),g=svgEl('g',{transform:'rotate(-90 90 90)'});
+  let off=0;
+  data.forEach((d,i)=>{if(!d.v)return;const len=d.v/total*C;
+    g.append(svgEl('circle',{cx:90,cy:90,r:R,fill:'none',stroke:COLORS[i%COLORS.length],'stroke-width':90,'stroke-dasharray':len+' '+(C-len),'stroke-dashoffset':-off}));off+=len;});
+  s.append(g);
+  const ul=el('ul','legend');
+  data.forEach((d,i)=>{const li=el('li'),sw=el('span','sw');sw.style.background=COLORS[i%COLORS.length];
+    li.append(sw,el('span','grow',d.l),el('b',0,d.v+' ('+Math.round(d.v/total*100)+'%)'));ul.append(li);});
+  wrap.append(s,ul);return wrap;
+}
+async function showProgress(root,tok){
+  let list=[];
+  try{list=await (await fetch('/api/sessions')).json();}catch(e){}
+  if(tok!==navTok)return;
+  if(!Array.isArray(list))list=[];
+  const body=el('div');root.append(body);
+  const card=(h,sub,node)=>{const c=el('div','chartcard');c.append(el('h3',0,h));if(sub)c.append(el('p','sub',sub));c.append(node);return c;};
+  const fv=v=>v<600?(v/60).toFixed(1):String(Math.round(v/60));
+  function draw(){
+    const t=store.get(TKEY,{}),goal=store.get(GKEY,60),today=t[dayKey()]||0,total=Object.values(t).reduce((a,v)=>a+v,0),days=[];
+    for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d);}
+    const lectDays={};list.forEach(s=>{const k=dayKey(new Date(s.created_at));lectDays[k]=(lectDays[k]||0)+1;});
+    const active=d=>(t[dayKey(d)]||0)>0||!!lectDays[dayKey(d)];
+    let streak=0,d=new Date();if(!active(d))d.setDate(d.getDate()-1);while(active(d)){streak++;d.setDate(d.getDate()-1);}
+    const both=list.filter(s=>s.has_notes&&s.has_quiz).length,nOnly=list.filter(s=>s.has_notes&&!s.has_quiz).length,qOnly=list.filter(s=>!s.has_notes&&s.has_quiz).length;
+    const subj={};list.forEach(s=>{const c=catOf(s);subj[c]=(subj[c]||0)+1;});
+    const wd=x=>x.toLocaleDateString('en-US',{weekday:'short'});
+    body.textContent='';
+    const tiles=el('div','stats four');
+    [['Total time recorded',fmtDur(total)],['Recorded today',fmtDur(today)],['Study streak',streak+(streak===1?' day':' days')],['Lectures saved',list.length]].forEach(([n,v])=>{
+      const x=el('div','stat');x.append(el('b',0,v),el('span',0,n));tiles.append(x);});
+    const gb=el('div','gbar'),gi=el('i');gi.style.width=Math.min(100,today/(goal*60)*100)+'%';gb.append(gi);
+    const goalBox=el('div');goalBox.append(gb,el('p','msg',fmtDur(today)+' of your '+goal+' min daily goal. You can change the goal in Settings.'));
+    const grid=el('div','charts');
+    grid.append(
+      card('Time recorded','Minutes per day, last 7 days',barChart(days.map(x=>({l:wd(x),v:t[dayKey(x)]||0})),fv)),
+      card('Lectures saved','Per day, last 7 days',barChart(days.map(x=>({l:wd(x),v:lectDays[dayKey(x)]||0})),String)),
+      card('Lectures by subject','Based on the subject label on each topic',pieChart(Object.entries(subj).map(([l,v])=>({l,v})).sort((a,b)=>b.v-a.v))),
+      card('Study materials','Notes and quizzes created for your lectures',pieChart([{l:'Notes and quiz',v:both},{l:'Notes only',v:nOnly},{l:'Quiz only',v:qOnly},{l:'Nothing yet',v:list.length-both-nOnly-qOnly}]))
+    );
+    body.append(tiles,card("Today's goal",'',goalBox),grid,el('p','msg','Recorded time is counted in this browser while you record (paused time is not counted).'));
+  }
+  progDraw=draw;draw();
+}
+
+// ---------- settings ----------
+function showSettings(root){
+  const box=el('div','box'),row=el('div','row'),goal=el('input'),save=el('button','primary','Save goal'),clr=el('button',0,'Reset recorded time');
+  goal.type='number';goal.min=5;goal.max=600;goal.value=store.get(GKEY,60);goal.setAttribute('aria-label','Daily study goal in minutes');
+  row.append(el('label',0,'Daily study goal (minutes)'),goal,save);
+  save.onclick=()=>{store.set(GKEY,Math.max(5,Math.min(600,Number(goal.value)||60)));goal.value=store.get(GKEY,60);renderProgress();toast('Goal saved.');};
+  clr.onclick=()=>{if(!confirm('Reset the recorded study time shown in Learning progress?'))return;store.set(TKEY,{});renderProgress();toast('Recorded time reset.');};
+  box.append(el('h4',0,'Learning progress'),row,el('p','msg','Recorded time is counted in this browser while you record (paused time is not counted).'),clr,
+    el('h4',0,'Account'),el('p','msg','Name, email and password settings will arrive with login.'));
+  root.append(box);
 }
 
 // ---------- notes ----------
@@ -93,8 +294,8 @@ function suggestionsInto(box,d){
 }
 function showNotes(s,root){
   let cur=s.notes,sug=s.suggestions;
-  const btn=el('button','primary',cur?'Regenerate notes':'Generate notes'),cp=el('button',0,'Copy'),dl=el('button',0,'Download'),row=el('div','row'),box=el('div','box');
-  const sBtn=el('button',0,sug?'Regenerate suggestions':'Generate study suggestions'),sBox=el('div','box');
+  const btn=el('button','primary',cur?'Regenerate notes':'Generate notes'),cp=el('button',0,'Copy'),dl=el('button',0,'Download'),pr=el('button',0,'Print'),row=el('div','row noprint'),box=el('div','box');
+  const sBtn=el('button','noprint',sug?'Regenerate suggestions':'Generate study suggestions'),sBox=el('div','box');
   const text=()=>{
     let t='Summary\n'+cur.summary+'\n\nKey points\n'+cur.key_points.map(k=>'- '+k).join('\n');
     if(sug)t+='\n\nRevise this\n'+sug.revise.map(r=>'- '+r.topic+(r.why?': '+r.why:'')).join('\n')
@@ -103,6 +304,7 @@ function showNotes(s,root){
   };
   cp.onclick=async()=>{if(!cur)return;await navigator.clipboard.writeText(text());cp.textContent='Copied';setTimeout(()=>cp.textContent='Copy',1500);};
   dl.onclick=()=>{if(cur)download('quickberry-notes-'+sid+'.txt',text());};
+  pr.onclick=()=>window.print();
   if(cur)notesInto(box,cur);
   if(sug)suggestionsInto(sBox,sug);
   btn.onclick=async()=>{
@@ -119,8 +321,8 @@ function showNotes(s,root){
     }catch(e){sBox.textContent='Could not reach the server.';}
     sBtn.disabled=false;
   };
-  row.append(btn,cp,dl);
-  root.append(row,box,el('h3',0,'Study suggestions'),sBtn,sBox);
+  row.append(btn,cp,dl,pr);
+  root.append(row,box,el('h3','noprint','Study suggestions'),sBtn,sBox);
 }
 
 // ---------- links ----------
@@ -201,7 +403,7 @@ function renderQuiz(box,bar,list){
   score(bar);
 }
 function showQuiz(s,root){
-  const btn=el('button','primary',s.quiz?'Generate a new quiz':'Generate quiz'),msg=el('div','msg'),bar=el('div'),box=el('div'),opts=el('div','row');
+  const btn=el('button','primary',s.quiz?'Generate a new quiz':'Generate quiz'),msg=el('div','msg'),bar=el('div'),box=el('div'),opts=el('div','row noprint');
   const lenSel=el('select'),diffSel=el('select');
   lenSel.setAttribute('aria-label','Quiz length');diffSel.setAttribute('aria-label','Difficulty');
   [['3,1','Short (3 + 1 short answer)'],['5,2','Standard (5 + 2 short answer)'],['8,3','Long (8 + 3 short answer)']].forEach(([v,t])=>{const o=el('option',0,t);o.value=v;lenSel.append(o);});
@@ -226,30 +428,43 @@ function showQuiz(s,root){
 async function showHistory(root,tok){
   let list=await (await fetch('/api/sessions')).json();
   if(tok!==navTok)return;
+  loadStats(list);
+  root.append(el('p','sub','Access your previous lectures and generated study materials.'));
   if(!list.length){root.append(el('p','msg','No sessions yet. Record something and it will show up here.'));return;}
-  const q=el('input','grow'),sort=el('select'),box=el('div'),top=el('div','row');
-  q.type='search';q.placeholder='Search by title or date';q.setAttribute('aria-label','Search sessions');
+  const tiles=el('div','stats'),q=el('input','grow'),sort=el('select'),top=el('div','row'),hd=el('div','row ph'),cnt=el('span','pill'),box=el('div');
+  q.type='search';q.placeholder='Search by title or date';q.setAttribute('aria-label','Search sessions');q.value=pendingSearch;pendingSearch='';
   [['new','Newest first'],['old','Oldest first'],['name','Title A to Z']].forEach(([v,t])=>{const o=el('option',0,t);o.value=v;sort.append(o);});
-  top.append(q,sort);root.append(top,box);
-  const label=s=>s.title||s.preview||'Untitled session';
+  top.append(q,sort);hd.append(el('h3',0,'Previous Topics'),cnt);root.append(tiles,top,hd,box);
   const send=(id,method,body)=>fetch('/api/sessions/'+id,{method,headers:{'Content-Type':'application/json'},body:body&&JSON.stringify(body)});
   function draw(){
+    tiles.textContent='';
+    [['Total lectures',list.length],['Notes created',list.filter(s=>s.has_notes).length],['Quizzes created',list.filter(s=>s.has_quiz).length]].forEach(([n,v])=>{
+      const t=el('div','stat');t.append(el('b',0,v),el('span',0,n));tiles.append(t);});
     const term=q.value.trim().toLowerCase();
-    const rows=list.filter(s=>(label(s)+' '+s.created_at).toLowerCase().includes(term));
+    const rows=list.filter(s=>(label(s)+' '+(s.preview||'')+' '+s.created_at+' '+when(s.created_at)).toLowerCase().includes(term));
     rows.sort((a,b)=>sort.value==='name'?label(a).localeCompare(label(b)):sort.value==='old'?a.id-b.id:b.id-a.id);
+    cnt.textContent=rows.length+(rows.length===1?' topic':' topics');
     box.textContent='';
     if(!rows.length)box.append(el('p','msg','No sessions match your search.'));
     rows.forEach(s=>{
-      const c=el('div','card row'),t=el('div','grow');
-      t.append(el('b',0,label(s)),el('small',0,s.created_at.replace('T',' ')));c.append(t);
-      [['notes','Notes',s.has_notes],['quiz','Quiz',s.has_quiz],['links','Links',1]].forEach(([p,n,has])=>{
-        const b=el('button',0,n+(has?'':' (new)'));b.onclick=()=>{sid=s.id;go(p);};c.append(b);
-      });
-      const rn=el('button',0,'Rename'),del=el('button',0,'Delete');
+      const c=el('div','card topic'),t=el('div','top'),ttl=el('button','ttl',label(s));
+      const openTopic=()=>{sid=s.id;topicTab='notes';go('topic');};
+      ttl.onclick=openTopic;
+      const mw=el('div','menuwrap'),mb=el('button','more','⋮'),menu=el('div','menu'),rn=el('button',0,'Rename'),del=el('button','danger','Delete');
+      mb.setAttribute('aria-label','More actions for '+label(s));
+      mb.onclick=e=>{e.stopPropagation();const o=menu.classList.contains('open');closeMenus();menu.classList.toggle('open',!o);};
       rn.onclick=async()=>{const name=prompt('Session title',label(s));if(name===null)return;await send(s.id,'PATCH',{title:name});s.title=name.trim();draw();};
       del.onclick=async()=>{if(!confirm('Delete this session with its notes and quiz? This cannot be undone.'))return;await send(s.id,'DELETE');list=list.filter(x=>x.id!==s.id);if(sid===s.id)sid=null;draw();};
-      c.append(rn,del);box.append(c);
+      menu.append(rn,del);mw.append(mb,menu);t.append(ttl,mw);
+      const meta=el('div','meta');meta.append(el('span',0,when(s.created_at)),catChip(s),el('span','status',s.has_notes?'Notes available':'No notes yet'));
+      const acts=el('div','acts');
+      [['notes','Notes',s.has_notes],['quiz','Quiz',s.has_quiz],['links','Links',1]].forEach(([p,n,has])=>{
+        const b=el('button',0,n+(has?'':' (new)'));b.onclick=()=>{sid=s.id;go(p);};acts.append(b);
+      });
+      const vt=el('button','primary','View topic');vt.onclick=openTopic;acts.append(vt);
+      c.append(t,meta,el('p','prev',s.preview||'No transcript preview.'),acts);box.append(c);
     });
+    loadStats(list);
   }
   q.oninput=sort.onchange=draw;draw();
 }
@@ -259,9 +474,9 @@ let audioContext,workletNode,socket,micStream,liveUid=null,lines=[],sessionDone=
 const tEl=$('transcript'),liveEl=$('live'),statusEl=$('status'),startBtn=$('startBtn'),stopBtn=$('stopBtn'),resetBtn=$('resetBtn'),pauseBtn=$('pauseBtn');
 const setStatus=(m,e=false)=>{statusEl.textContent=m;statusEl.classList.toggle('error',e);};
 const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
-function setRecording(on){recording=on;pauseBtn.disabled=!on;if(!on){paused=false;pauseBtn.textContent='Pause';}$('dot').classList.toggle('on',on);startBtn.disabled=on;stopBtn.disabled=!on;resetBtn.disabled=on;}
+function setRecording(on){recording=on;pauseBtn.disabled=!on;if(!on){paused=false;pauseBtn.textContent='Pause';}$('dot').classList.toggle('on',on);$('hrec').hidden=!on;startBtn.disabled=on;stopBtn.disabled=!on;resetBtn.disabled=on;}
 async function saveSession(){
-  try{const r=await post('/api/sessions',{transcript:lines.join('\n'),language:LANG});sid=r.session_id;
+  try{const r=await post('/api/sessions',{transcript:lines.join('\n'),language:LANG});sid=r.session_id;loadStats();
     setStatus('Done. Open Notes, Quizzes or Associated Links from the menu on the left.');
   }catch(e){setStatus('Could not save this session. Check that the server is running.',true);}
 }
@@ -298,7 +513,7 @@ startBtn.onclick=async()=>{
   src.connect(workletNode);setRecording(true);
 };
 stopBtn.onclick=()=>{
-  micStream?.getTracks().forEach(t=>t.stop());audioContext?.close();setRecording(false);
+  micStream?.getTracks().forEach(t=>t.stop());audioContext?.close();setRecording(false);renderProgress();
   startBtn.disabled=true;resetBtn.disabled=true;
   if(socket&&socket.readyState===WebSocket.OPEN){
     setStatus('Finishing the last sentence…');socket.send('stop');
@@ -306,5 +521,12 @@ stopBtn.onclick=()=>{
   }
   const w=setInterval(()=>{if(!socket||socket.readyState===WebSocket.CLOSED){clearInterval(w);startBtn.disabled=false;resetBtn.disabled=false;}},300);
 };
+
+// counts recorded (not paused) seconds per day for Learning progress
+let ticks=0;
+setInterval(()=>{
+  if(recording&&!paused){const t=store.get(TKEY,{}),k=dayKey();t[k]=(t[k]||0)+1;store.set(TKEY,t);if(++ticks%5===0)renderProgress();}
+},1000);
+renderProgress();
 route();
 </script></body></html>
