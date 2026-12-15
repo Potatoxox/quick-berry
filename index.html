@@ -25,7 +25,7 @@
 
 <header>
   <button id="menuBtn" class="menubtn" aria-label="Toggle sidebar" aria-expanded="true"><svg class="ic"><use href="#i-menu"/></svg></button>
-  <div class="logo hlogo"><img src="/static/logo.png" alt="Quick Berry"></div>
+  <div class="logo hlogo"><img src="/static/logo.svg" alt="Quick Berry"></div>
   <div class="htitle"><b id="pageTitle">Live Transcript</b><small>Live transcript, notes and quizzes from what you hear</small></div>
   <span id="hrec" class="recpill" hidden>● Recording</span>
   <div class="hsearch"><svg class="ic"><use href="#i-search"/></svg><input id="hs" type="search" placeholder="Search history" aria-label="Search history"></div>
@@ -42,7 +42,7 @@
 <div id="scrim"></div>
 
 <aside class="side" id="side">
-  <div class="brand"><div class="logo"><img src="/static/logo.png" alt="Quick Berry"></div></div>
+  <div class="brand"><div class="logo"><img src="/static/logo.svg" alt="Quick Berry"></div></div>
   <div class="label">Study tools</div>
   <nav aria-label="Study tools">
     <a class="sl" href="#/transcript" data-v="transcript"><svg class="ic"><use href="#i-mic"/></svg>Transcript</a>
@@ -128,7 +128,7 @@ document.addEventListener('click',closeMenus);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus();});
 $('avatar').onclick=e=>{e.stopPropagation();const o=$('umenu').classList.contains('open');closeMenus();$('umenu').classList.toggle('open',!o);};
 $('miSet').onclick=()=>go('settings');
-$('miOut').onclick=$('logoutBtn').onclick=()=>toast('Log in and sign up are coming later, so there is nothing to log out of yet.');
+$('miOut').onclick=$('logoutBtn').onclick=async()=>{await fetch('/api/auth/logout',{method:'POST'});location.href='/';};
 $('hs').addEventListener('keydown',e=>{
   if(e.key!=='Enter')return;
   pendingSearch=e.target.value.trim();e.target.value='';
@@ -545,4 +545,6 @@ $('themeBtn').onclick=()=>applyTheme(htmlEl.dataset.theme==='dark'?'light':'dark
 applyTheme(htmlEl.dataset.theme,false);
 renderProgress();
 route();
-</script></body></html>
+</script>
+<script src="/static/account.js"></script>
+</body></html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quick Berry – Log in</title>
+<script>try{var t=JSON.parse(localStorage.getItem('qb_theme'));if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}</script>
+<style>
+:root,[data-theme="light"]{--bg:#f4f6f8;--surface:#fff;--ink:#1f2933;--muted:#5f6c7b;--line:#dde2e8;--accent:#0f766e;--accent-dark:#0b5a54;--bad:#b42318;--bad-tint:#fdeceb;color-scheme:light}
+[data-theme="dark"]{--bg:#0f1418;--surface:#171d23;--ink:#e6eaee;--muted:#9aa5b1;--line:#2a333c;--accent:#2dd4bf;--accent-dark:#5eead4;--bad:#f87171;--bad-tint:#3a1a19;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,sans-serif;line-height:1.5}
+.card{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:32px;box-shadow:0 8px 24px rgba(16,24,40,.08)}
+.logo{display:inline-flex;background:#fff;border-radius:8px;padding:4px 10px;margin-bottom:20px}.logo img{height:32px;display:block}
+h1{font-size:1.5rem;margin:0 0 4px;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:0 0 22px}
+label{display:block;font-weight:600;font-size:.9rem;margin:14px 0 6px}
+input{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input:focus{outline:3px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+button{width:100%;margin-top:22px;font:inherit;font-weight:600;padding:12px;border-radius:10px;border:0;background:var(--accent);color:#fff;cursor:pointer}
+[data-theme="dark"] button{color:#062a28}
+button:hover:not(:disabled){background:var(--accent-dark)}button:disabled{opacity:.6;cursor:wait}
+.err{display:none;margin-top:16px;padding:10px 12px;border-radius:10px;background:var(--bad-tint);color:var(--bad);font-size:.92rem}
+.alt{margin-top:20px;text-align:center;color:var(--muted);font-size:.93rem}.alt a{color:var(--accent);font-weight:600}
+.hint{display:block;color:var(--muted);font-size:.82rem;margin-top:6px}
+</style></head>
+<body>
+<main class="card">
+  <a class="logo" href="/"><img src="/static/logo.svg" alt="Quick Berry"></a>
+  <h1 id="title">Log in</h1>
+  <p class="sub" id="sub">Welcome back. Pick up where you left off.</p>
+  <form id="f" novalidate>
+    <div id="nameRow"><label for="name">Full name</label><input id="name" autocomplete="name"></div>
+    <label for="email">Email</label><input id="email" type="email" autocomplete="email">
+    <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
+    <small class="hint" id="hint">At least 8 characters, including one special character such as ! @ # $ %.</small>
+    <div class="err" id="err" role="alert"></div>
+    <button id="go" type="submit">Log in</button>
+  </form>
+  <p class="alt" id="alt"></p>
+</main>
+<script>
+const up=location.pathname==='/signup',$=id=>document.getElementById(id);
+$('title').textContent=up?'Create your account':'Log in';
+$('sub').textContent=up?'Free to start. No card needed.':'Welcome back. Pick up where you left off.';
+$('nameRow').hidden=!up;$('hint').hidden=!up;$('go').textContent=up?'Create account':'Log in';
+$('pw').autocomplete=up?'new-password':'current-password';
+document.title=up?'Quick Berry – Sign up':'Quick Berry – Log in';
+$('alt').innerHTML=up?'Already have an account? <a href="/login">Log in</a>':'New here? <a href="/signup">Create an account</a>';
+$('f').onsubmit=async e=>{
+  e.preventDefault();const err=$('err');err.style.display='none';
+  const pw=$('pw').value;
+  if(up&&(pw.length<8||!/[^A-Za-z0-9\s]/.test(pw))){
+    err.textContent='Your password needs at least 8 characters and one special character, such as ! @ # $ %.';
+    err.style.display='block';return;
+  }
+  $('go').disabled=true;
+  try{
+    const r=await fetch(up?'/api/auth/signup':'/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({name:$('name').value,email:$('email').value,password:$('pw').value})});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.error||'Something went wrong.');
+    location.href='/';
+  }catch(x){err.textContent=x.message;err.style.display='block';$('go').disabled=false;}
+};
+</script></body></html>

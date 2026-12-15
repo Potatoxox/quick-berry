@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quick Berry – Turn every lecture into notes, quizzes and study links</title>
+<style>
+/* Palette lives here only. Swap these values to match style.css. */
+:root{
+  --bg:#F6F8F8; --surface:#FFFFFF; --ink:#1E2A32; --muted:#5A6872;
+  --accent:#0F766E; --accent-hover:#0B5F58; --accent-soft:#E3F3F1;
+  --line:#E2E8EA; --deep:#1E2A32; --on-deep:#F6F8F8;
+  --shadow:0 1px 2px rgba(30,42,50,.05),0 8px 24px rgba(30,42,50,.07);
+  --r:14px;
+}
+:root[data-theme="dark"]{
+  --bg:#12191E; --surface:#1A242B; --ink:#E9EEF0; --muted:#9AA9B1;
+  --accent:#2DB3A5; --accent-hover:#47C7B9; --accent-soft:#17312F;
+  --line:#2A3841; --deep:#0C1216; --on-deep:#E9EEF0;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:8px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+section{padding:88px 0}
+h1,h2,h3{line-height:1.15;letter-spacing:-.02em}
+h2{font-size:clamp(1.7rem,3.2vw,2.3rem);margin-bottom:12px}
+.lead{color:var(--muted);max-width:56ch}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 22px;border-radius:12px;font-weight:600;font-size:.97rem;border:1.5px solid transparent;cursor:pointer;transition:background .15s,border-color .15s;font-family:inherit}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent-hover)}
+.btn-outline{border-color:var(--line);background:var(--surface);color:var(--ink)}
+.btn-outline:hover{border-color:var(--accent)}
+.btn-text{padding:10px 14px;color:var(--ink);font-weight:600;background:none}
+.btn-text:hover{color:var(--accent)}
+
+/* header */
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:28px;height:68px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.15rem;letter-spacing:-.02em}
+.nav-links{display:flex;gap:24px;margin-right:auto;margin-left:12px;color:var(--muted);font-weight:500}
+.nav-links a:hover{color:var(--ink)}
+.nav-cta{display:flex;align-items:center;gap:6px}
+.theme{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-size:1rem}
+
+/* hero */
+.hero{padding:80px 0 72px}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+h1{font-size:clamp(2.2rem,5vw,3.4rem);font-weight:800;margin-bottom:20px}
+.hero .lead{font-size:1.1rem;margin-bottom:32px}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap}
+.hero-note{margin-top:18px;font-size:.9rem;color:var(--muted)}
+.mock{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.mock-bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);font-size:.85rem;color:var(--muted)}
+.rec{width:9px;height:9px;border-radius:50%;background:#D9534F}
+.mock-body{padding:18px 18px 8px;display:grid;gap:14px}
+.line{font-size:.92rem;color:var(--muted)}
+.line b{color:var(--ink);font-weight:600}
+.live{border-left:3px solid var(--accent);padding-left:12px;color:var(--ink)}
+.mock-notes{margin:6px 18px 18px;background:var(--accent-soft);border-radius:12px;padding:14px 16px;font-size:.9rem}
+.mock-notes h4{font-size:.92rem;margin-bottom:6px}
+.mock-notes li{margin-left:18px}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:44px;position:relative}
+.step{padding:6px 4px}
+.ico{width:48px;height:48px;border-radius:14px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;margin-bottom:16px}
+.ico svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.step h3,.card h3{font-size:1.05rem;margin-bottom:6px;letter-spacing:-.01em}
+.step p,.card p{color:var(--muted);font-size:.95rem}
+.step-n{font-size:.85rem;font-weight:700;color:var(--accent);margin-bottom:10px}
+
+/* features */
+.alt{background:var(--surface);border-block:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:20px;margin-top:44px}
+.card{grid-column:span 2;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:26px}
+.card.wide{grid-column:span 3}
+.alt .card{background:var(--bg)}
+
+/* about, pricing */
+.about{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.about p+p{margin-top:14px}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:40px;max-width:760px}
+.plan{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:28px;box-shadow:var(--shadow)}
+.plan.pro{border:2px solid var(--accent)}
+.price{font-size:2rem;font-weight:800;letter-spacing:-.02em;margin:8px 0 14px}
+.price small{font-size:.95rem;font-weight:500;color:var(--muted)}
+.plan li{list-style:none;padding-left:26px;margin-bottom:8px;position:relative;font-size:.95rem}
+.plan li::before{content:"";position:absolute;left:2px;top:.5em;width:12px;height:6px;border-left:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(-45deg)}
+.plan .btn{margin-top:14px;width:100%}
+
+/* cta + footer */
+.cta{background:var(--deep);color:var(--on-deep);text-align:center;border-radius:24px;padding:64px 24px;margin:0 auto}
+.cta h2{margin-bottom:24px}
+.cta .btn-primary{background:var(--accent);color:#fff}
+footer{padding:64px 0 36px;color:var(--muted);font-size:.93rem}
+.fcols{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:32px}
+footer h4{color:var(--ink);font-size:.95rem;margin-bottom:12px}
+footer li{list-style:none;margin-bottom:8px}
+footer a:hover{color:var(--accent)}
+.social{display:flex;gap:8px;margin-top:10px}
+.social a{width:36px;height:36px;border:1px solid var(--line);border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:.8rem;color:var(--ink)}
+.copy{margin-top:44px;padding-top:20px;border-top:1px solid var(--line)}
+
+@media(max-width:900px){
+  .hero-grid,.about{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr 1fr}
+  .grid{grid-template-columns:1fr 1fr}.card,.card.wide{grid-column:span 1}
+  .fcols{grid-template-columns:1fr 1fr}
+  .nav-links{display:none}.nav{justify-content:space-between}
+}
+@media(max-width:560px){
+  section{padding:64px 0}
+  .steps,.plans,.grid{grid-template-columns:1fr}
+  .nav-cta .btn-text{display:none}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#top" aria-label="Quick Berry home">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--accent)"/><circle cx="16" cy="17" r="7" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M19.5 20.5 24 25" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M16 7c0 2-1 3-3 3" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+      Quick Berry
+    </a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#how">How it works</a><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#about">About</a>
+    </nav>
+    <div class="nav-cta">
+      <button class="theme" id="theme" aria-label="Toggle dark mode">◐</button>
+      <a class="btn btn-text" href="/login">Log in</a>
+      <a class="btn btn-primary" href="/signup">Get started free</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Turn every lecture into notes, quizzes &amp; study links — automatically</h1>
+      <p class="lead">Press record in class and Quick Berry writes the transcript live, then builds your notes, practice questions and related reading while you listen.</p>
+      <div class="hero-btns">
+        <a class="btn btn-primary" href="/signup">Get started free</a>
+        <a class="btn btn-outline" href="#how">See how it works</a>
+      </div>
+      <p class="hero-note">Free to start. No card needed.</p>
+    </div>
+    <div class="mock" aria-hidden="true">
+      <div class="mock-bar"><span class="rec"></span>Recording · Operating Systems, Lecture 7</div>
+      <div class="mock-body">
+        <p class="line"><b>0:41</b> A process is a program in execution, with its own address space.</p>
+        <p class="line"><b>0:58</b> The scheduler decides which ready process gets the CPU next.</p>
+        <p class="line live"><b>1:12</b> Round robin gives every process a fixed time slice, called a quantum…</p>
+      </div>
+      <div class="mock-notes">
+        <h4>Notes so far</h4>
+        <ul><li>Process = program in execution</li><li>Scheduler picks the next ready process</li><li>Round robin uses a time quantum</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how" class="alt">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <p class="lead">From the first minute of class to your revision session, in four steps.</p>
+    <div class="steps">
+      <div class="step"><div class="ico"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div><div class="step-n">Step 1</div><h3>Press record during class</h3><p>Use your laptop microphone. Nothing to install.</p></div>
+      <div class="step"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h12M4 17h8"/></svg></div><div class="step-n">Step 2</div><h3>Get a live transcript</h3><p>Words appear on screen within a second or two of being spoken.</p></div>
+      <div class="step"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4zM18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z"/></svg></div><div class="step-n">Step 3</div><h3>Get notes and quizzes</h3><p>A summary, key points and practice questions are ready when you stop.</p></div>
+      <div class="step"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div><div class="step-n">Step 4</div><h3>Track your progress</h3><p>See study time, quiz scores and streaks across every course.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <h2>Everything you need to study smarter</h2>
+    <p class="lead">One recording gives you everything you need to review the lecture later.</p>
+    <div class="grid">
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h12M4 17h8"/></svg></div><h3>Live transcript</h3><p>Follow along as the lecture is written out in real time.</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/></svg></div><h3>AI notes and key points</h3><p>A clear summary and the points that matter, saved to your history.</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg></div><h3>Smart quizzes</h3><p>Multiple choice and short answer, with explanations after you finish.</p></div>
+      <div class="card wide"><div class="ico"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/></svg></div><h3>Associated study links</h3><p>Related lectures and reading picked from what was actually taught.</p></div>
+      <div class="card wide"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div><h3>Learning progress and streaks</h3><p>Charts of your study time and quiz results, so you can see what is working.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing" class="alt">
+  <div class="wrap">
+    <h2>Simple pricing</h2>
+    <p class="lead">Start free. Upgrade only if you record a lot.</p>
+    <div class="plans">
+      <div class="plan"><h3>Free</h3><div class="price">$0 <small>forever</small></div>
+        <ul><li>Live transcript</li><li>Notes and quizzes</li><li>Daily recording allowance</li></ul>
+        <a class="btn btn-outline" href="/signup">Get started free</a></div>
+      <div class="plan pro"><h3>Premium</h3><div class="price"><span id="price">$5</span> <small>per month</small></div>
+        <ul><li>Everything in Free</li><li>Much higher recording and AI limits</li><li>Priority speed on fast transcription</li></ul>
+        <a class="btn btn-primary" href="/signup?plan=premium">Choose Premium</a></div>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="wrap about">
+    <div>
+      <h2>About Quick Berry</h2>
+      <p class="lead">Quick Berry started as a university project, built by a student who was tired of choosing between listening and note-taking.</p>
+    </div>
+    <div class="lead">
+      <p>Our goal is simple: let students stay present in class and still leave with clean notes, practice questions and a plan for what to review.</p>
+      <p>Quick Berry is built for students first, so it stays fast, focused and affordable.</p>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="cta">
+      <h2>Ready to never miss a lecture again?</h2>
+      <a class="btn btn-primary" href="/signup">Get started free</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fcols">
+      <div><a class="logo" href="#top" style="color:var(--ink)">Quick Berry</a><p style="margin-top:10px;max-width:28ch">The AI study tool for lectures.</p></div>
+      <div><h4>Product</h4><ul><li><a href="#how">How it works</a></li><li><a href="#features">Features</a></li><li><a href="#pricing">Pricing</a></li></ul></div>
+      <div><h4>Features</h4><ul><li><a href="#features">Live Transcript</a></li><li><a href="#features">Notes</a></li><li><a href="#features">Quizzes</a></li><li><a href="#features">Links</a></li><li><a href="#features">Progress</a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="#about">About</a></li><li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy Policy</a></li><li><a href="/terms">Terms</a></li></ul></div>
+      <div><h4>Connect</h4><ul><li><a href="/help">Help Center</a></li></ul>
+        <div class="social"><a href="#" aria-label="X">X</a><a href="#" aria-label="Instagram">Ig</a><a href="#" aria-label="LinkedIn">in</a></div></div>
+    </div>
+    <p class="copy">© 2026 Quick Berry. All rights reserved.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var root=document.documentElement,btn=document.getElementById("theme"),saved=null;
+  try{saved=localStorage.getItem("qb-theme")}catch(e){}
+  if(!saved&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)saved="dark";
+  if(saved)root.setAttribute("data-theme",saved);
+  btn.addEventListener("click",function(){
+    var next=root.getAttribute("data-theme")==="dark"?"light":"dark";
+    root.setAttribute("data-theme",next);
+    try{localStorage.setItem("qb-theme",next)}catch(e){}
+  });
+})();
+</script>
+</body>
+</html>
